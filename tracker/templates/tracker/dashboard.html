@@ -1,46 +1,153 @@
 {% extends 'tracker/base.html' %}
 
 {% block content %}
-<div class="row mb-4">
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="fw-bold text-dark m-0 d-inline-block">Mon Espace</h2>
+        {% if user.is_staff %}
+            <span class="badge bg-danger fs-6 ms-2 align-top shadow-sm">Admin</span>
+        {% else %}
+            <span class="badge bg-secondary fs-6 ms-2 align-top shadow-sm">Utilisateur</span>
+        {% endif %}
+        <p class="text-muted mt-1 mb-0">Tableau de bord de surveillance automatisée</p>
+    </div>
+    
+    <div>
+        <a href="{% url 'export_excel' %}" class="btn btn-outline-secondary px-4 py-2 me-2 shadow-sm rounded-3">
+            <i class="fa-solid fa-file-excel me-2"></i> Exporter
+        </a>
+        
+        {% if user.is_staff %}
+            <a href="{% url 'force_scrape' %}" class="btn btn-success px-4 py-2 me-2 shadow-sm rounded-3">
+                <i class="fa-solid fa-sync me-2"></i> Scraper
+            </a>
+            <button type="button" class="btn btn-primary px-4 py-2 shadow-sm rounded-3" data-bs-toggle="modal" data-bs-target="#addTargetModal">
+                <i class="fa-solid fa-plus me-2"></i> Nouvelle cible
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="addTargetModal" tabindex="-1" aria-labelledby="addTargetModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light border-0 rounded-top-4 p-4">
+        <h5 class="modal-title fw-bold text-dark" id="addTargetModalLabel">Nouvelle Surveillance</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{% url 'add_target' %}">
+          {% csrf_token %}
+          <div class="modal-body p-4">
+              <div class="mb-3">
+                  <label for="name" class="form-label text-muted fw-bold small">NOM DU PROJET</label>
+                  <input type="text" class="form-control py-2" id="name" name="name" placeholder="Ex: Actualités Tech" required>
+              </div>
+              <div class="mb-3">
+                  <label for="url" class="form-label text-muted fw-bold small">URL COMPLÈTE</label>
+                  <input type="url" class="form-control py-2" id="url" name="url" placeholder="https://..." required>
+              </div>
+              <div class="mb-2">
+                  <label for="element_selector" class="form-label text-muted fw-bold small">SÉLECTEUR CSS</label>
+                  <input type="text" class="form-control py-2" id="element_selector" name="element_selector" placeholder="Ex: .price ou h1" required>
+              </div>
+          </div>
+          <div class="modal-footer bg-light border-0 rounded-bottom-4 p-3">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary px-4 shadow-sm">Enregistrer la cible</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-5 g-4">
     <div class="col-md-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h5 class="card-title text-muted">Cibles Surveillées</h5>
-                <h2 class="fw-bold">{{ total_targets }}</h2>
+        <div class="card shadow-sm border-0 h-100 rounded-4 border-start border-primary border-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1" style="font-size: 0.85rem; letter-spacing: 1px;">CIBLES ACTIVES</p>
+                        <h2 class="fw-bold m-0 text-dark">{{ total_targets }}</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                        <i class="fa-solid fa-bullseye fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 rounded-4 border-start border-success border-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1" style="font-size: 0.85rem; letter-spacing: 1px;">ANALYSES RÉCENTES</p>
+                        <h2 class="fw-bold m-0 text-dark">{{ recent_changes|length }}</h2>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                        <i class="fa-solid fa-chart-line fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 rounded-4 border-start border-info border-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1" style="font-size: 0.85rem; letter-spacing: 1px;">ÉTAT DU MOTEUR</p>
+                        <h3 class="fw-bold m-0 text-dark mt-2 fs-5">
+                            <span class="text-info me-1">●</span> Opérationnel
+                        </h3>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info">
+                        <i class="fa-solid fa-server fa-lg"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card shadow-sm border-0">
-    <div class="card-body">
-        <h5 class="card-title mb-4">Dernières Analyses et Changements</h5>
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+        <h5 class="fw-bold text-dark mb-0">Dernières Détections</h5>
+    </div>
+    <div class="card-body p-0 mt-3">
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-light">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted" style="font-size: 0.9rem;">
                     <tr>
-                        <th>Date</th>
-                        <th>Cible</th>
-                        <th>Ancienne Valeur</th>
-                        <th>Nouvelle Valeur</th>
-                        <th>Statut</th>
+                        <th class="ps-4 fw-bold">DATE</th>
+                        <th class="fw-bold">CIBLE SURVEILLÉE</th>
+                        <th class="fw-bold">ANCIENNE VALEUR</th>
+                        <th class="fw-bold">NOUVELLE VALEUR</th>
+                        <th class="fw-bold text-center">STATUT</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for history in recent_changes %}
                     <tr>
-                        <td class="text-muted small">{{ history.created_at|date:"d/m/Y H:i" }}</td>
-                        <td class="fw-bold">{{ history.target.name }}</td>
-                        <td class="text-muted">{{ history.old_value|default:"-" }}</td>
-                        <td class="text-primary">{{ history.new_value }}</td>
-                        <td>
-                            <span class="badge {% if 'Changement' in history.status %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                        <td class="ps-4 text-muted small">{{ history.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-bold text-dark">{{ history.target.name }}</td>
+                        <td class="text-muted"><small>{{ history.old_value|default:"—" }}</small></td>
+                        <td class="text-primary fw-medium">{{ history.new_value }}</td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill {% if 'Changement' in history.status %}bg-warning text-dark{% else %}bg-info text-white{% endif %} px-3 py-2 shadow-sm">
                                 {{ history.status }}
                             </span>
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="5" class="text-center">Aucune analyse effectuée.</td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-folder-open fa-2x mb-3 text-light"></i>
+                            <p class="mb-0">Aucune donnée d'analyse disponible pour le moment.</p>
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>

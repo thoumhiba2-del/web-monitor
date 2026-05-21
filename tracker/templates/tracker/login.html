@@ -1,0 +1,43 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-primary">WebMonitor</h3>
+                <p class="text-muted">Connectez-vous à votre espace</p>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">NOM D'UTILISATEUR</label>
+                    <input type="text" name="username" class="form-control py-2" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">MOT DE PASSE</label>
+                    <input type="password" name="password" class="form-control py-2" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mb-2">Se connecter</button>
+            </form>
+            
+            <div class="d-flex align-items-center my-3">
+                <hr class="flex-grow-1 text-muted opacity-50">
+                <span class="mx-3 text-muted small fw-bold">OU</span>
+                <hr class="flex-grow-1 text-muted opacity-50">
+            </div>
+            
+            <a href="{% url 'signup' %}" class="btn btn-outline-secondary w-100 py-2 fw-bold">
+                Créer un compte
+            </a>
+            
+            {% if form.errors %}
+            <div class="alert alert-danger mt-4 small text-center rounded-3" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> Identifiants incorrects.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
